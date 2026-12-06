@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бильярд Hermes</title>
+<style>
+  :root{
+    --bg:#0a0705; --bg2:#140d08; --card:#1a110b; --line:rgba(255,140,40,.28);
+    --orange:#ff8a1f; --amber:#ffb454; --deep:#c45a00; --text:#f6e9d8; --muted:#b39b82;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:Georgia,"Times New Roman",serif; color:var(--text); background:var(--bg);
+    line-height:1.5; padding-bottom:96px; overflow-x:hidden;
+  }
+  /* зерно плёнки */
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:50; opacity:.07;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  /* виньетка */
+  body::after{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:49;
+    background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.65) 100%);
+  }
+  .sans{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+
+  /* ---------- HERO ---------- */
+  header{
+    position:relative; text-align:center; padding:70px 20px 40px; overflow:hidden;
+    background:
+      radial-gradient(ellipse 60% 55% at 50% 0%,rgba(255,150,50,.38),transparent 70%),
+      linear-gradient(#120a06,var(--bg));
+  }
+  .lamp{width:min(340px,86vw);height:auto;margin:-70px auto 0;display:block;position:relative;z-index:2;
+    filter:drop-shadow(0 8px 14px rgba(0,0,0,.6));animation:sway 9s ease-in-out infinite;transform-origin:50% 0}
+  @keyframes sway{0%,100%{transform:rotate(-.5deg)}50%{transform:rotate(.5deg)}}
+  .bulbs{animation:hum 6s ease-in-out infinite}
+  @keyframes hum{0%,100%{opacity:1}50%{opacity:.88}}
+  .cone{
+    position:absolute;left:50%;top:118px;transform:translateX(-50%);width:min(520px,130vw);height:340px;
+    background:linear-gradient(rgba(255,175,80,.34),rgba(255,140,40,.08) 70%,transparent);
+    clip-path:polygon(30% 0,70% 0,100% 100%,0 100%); filter:blur(8px); pointer-events:none;
+    animation:breathe 5s ease-in-out infinite;
+  }
+  @keyframes breathe{50%{opacity:.75}}
+  .sign{
+    position:relative; display:inline-block; margin-top:60px; padding:14px 34px;
+    border:3px solid var(--orange); border-radius:14px;
+    color:#fff3e0; font-size:46px; letter-spacing:.14em; text-transform:uppercase;
+    text-shadow:0 0 6px #ff9a3a,0 0 18px #ff7a00,0 0 40px #ff6a00;
+    box-shadow:0 0 14px rgba(255,120,0,.7),inset 0 0 14px rgba(255,120,0,.5),0 0 60px rgba(255,100,0,.25);
+    animation:flicker 7s infinite;
+  }
+  @keyframes flicker{
+    0%,18%,22%,62%,64%,100%{opacity:1}
+    20%,63%{opacity:.55}
+  }
+  .tag{margin-top:22px;color:var(--amber);font-style:italic;font-size:19px}
+  .tag small{display:block;color:var(--muted);font-style:normal;font-size:14px;letter-spacing:.2em;text-transform:uppercase;margin-top:6px}
+  .hero-btns{margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+  .btn{
+    display:inline-block;text-decoration:none;font-weight:700;font-size:17px;
+    padding:14px 28px;border-radius:999px;cursor:pointer;border:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  }
+  .btn.primary{background:linear-gradient(180deg,var(--amber),var(--orange));color:#1b0e03;box-shadow:0 0 22px rgba(255,130,20,.55)}
+  .btn.ghost{border:1.5px solid var(--orange);color:var(--amber);background:transparent}
+
+  /* ---------- LAYOUT ---------- */
+  main{max-width:620px;margin:0 auto;padding:10px 16px}
+  section{margin:44px 0;position:relative}
+  h2{
+    font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--orange);
+    display:flex;align-items:center;gap:12px;margin-bottom:16px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  }
+  h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+
+  .card{
+    background:linear-gradient(160deg,#21150d,var(--card));
+    border:1px solid var(--line); border-radius:18px; overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,180,90,.08);
+  }
+
+  /* ---------- СТОЛ ---------- */
+  .table-wrap{padding:18px}
+  .table-wrap svg{width:100%;height:auto;display:block}
+  .cap{text-align:center;color:var(--muted);font-size:14px;font-style:italic;margin-top:10px}
+
+  /* ---------- ЦЕНЫ ---------- */
+  .prices{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .price-card{padding:22px 14px;text-align:center;position:relative}
+  .price-card .name{font-size:15px;color:var(--muted);margin-bottom:10px}
+  .price-card .sum{font-size:42px;color:var(--amber);text-shadow:0 0 16px rgba(255,140,30,.55);line-height:1}
+  .price-card .sum span{font-size:22px}
+  .price-card .per{margin-top:8px;font-size:14px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+  .dot{position:absolute;top:12px;right:12px;width:10px;height:10px;border-radius:50%;background:var(--orange);box-shadow:0 0 10px var(--orange)}
+
+  /* ---------- КАЛЬКУЛЯТОР ---------- */
+  .calc{padding:22px;text-align:center}
+  .calc p.l{color:var(--muted);font-size:14px;margin-bottom:10px}
+  .seg{display:flex;gap:8px;justify-content:center;margin-bottom:18px}
+  .seg button{
+    flex:1;max-width:170px;padding:12px;border-radius:12px;border:1.5px solid var(--line);
+    background:transparent;color:var(--text);font-size:16px;cursor:pointer;font-family:inherit;
+  }
+  .seg button.on{background:rgba(255,138,31,.16);border-color:var(--orange);color:var(--amber);box-shadow:0 0 14px rgba(255,120,0,.3)}
+  .hours{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:18px}
+  .hours button{
+    width:46px;height:46px;border-radius:50%;border:1.5px solid var(--orange);background:transparent;
+    color:var(--amber);font-size:26px;cursor:pointer;line-height:1;
+  }
+  .hours output{font-size:34px;color:var(--text);min-width:90px}
+  .total{font-size:15px;color:var(--muted)}
+  .total b{display:block;font-size:40px;color:var(--amber);text-shadow:0 0 16px rgba(255,140,30,.5);font-weight:400}
+
+  /* ---------- БАР (меловая доска) ---------- */
+  .board{
+    padding:24px 22px; background:#15110e;
+    background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px);background-size:6px 6px;
+    border:6px solid #3a2414; border-radius:12px;
+    box-shadow:inset 0 0 40px rgba(0,0,0,.7),0 10px 30px rgba(0,0,0,.5);
+  }
+  .board h3{text-align:center;color:var(--amber);font-weight:400;font-size:26px;letter-spacing:.1em;margin-bottom:4px}
+  .board .from{text-align:center;color:var(--muted);margin-bottom:18px;font-style:italic}
+  .item{display:flex;align-items:baseline;gap:8px;font-size:21px;margin:12px 0}
+  .item .dots{flex:1;border-bottom:2px dotted rgba(255,180,90,.35);transform:translateY(-4px)}
+  .item .p{color:var(--amber)}
+
+  /* ---------- КАК ЗАБРОНИРОВАТЬ ---------- */
+  .steps{counter-reset:s;list-style:none}
+  .steps li{
+    counter-increment:s;display:flex;gap:16px;align-items:flex-start;padding:18px;
+    border-bottom:1px solid rgba(255,140,40,.14);
+  }
+  .steps li:last-child{border-bottom:0}
+  .steps li::before{
+    content:counter(s);flex:none;width:38px;height:38px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:18px;
+    background:var(--orange);color:#1b0e03;box-shadow:0 0 14px rgba(255,120,0,.5);
+  }
+  .steps b{display:block;color:var(--amber);font-weight:400;font-size:18px}
+  .steps span{color:var(--muted);font-size:15px}
+
+  /* ---------- ТЕЛЕФОН ---------- */
+  .call{text-align:center;padding:32px 18px;
+    background:radial-gradient(ellipse at 50% 0%,rgba(255,140,40,.25),transparent 70%),linear-gradient(160deg,#21150d,var(--card))}
+  .call .lbl{color:var(--muted);letter-spacing:.2em;text-transform:uppercase;font-size:13px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+  .call .num{display:block;margin:12px 0 20px;font-size:44px;color:var(--amber);text-decoration:none;
+    text-shadow:0 0 18px rgba(255,130,20,.6);letter-spacing:.05em}
+
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 30px;font-style:italic}
+
+  .sticky{
+    position:fixed;left:0;right:0;bottom:0;z-index:60;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    background:rgba(10,7,5,.94);border-top:1px solid var(--line);text-align:center;
+  }
+  .sticky .btn{display:block;max-width:620px;margin:0 auto}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="cone"></div>
+  <svg class="lamp" viewBox="0 0 340 190" aria-hidden="true">
+    <defs>
+      <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#120a05"/><stop offset=".18" stop-color="#3a2210"/>
+        <stop offset=".32" stop-color="#5a3518"/><stop offset=".5" stop-color="#2a170a"/>
+        <stop offset=".82" stop-color="#3a2210"/><stop offset="1" stop-color="#0e0703"/>
+      </linearGradient>
+      <linearGradient id="shadeV" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/>
+        <stop offset="1" stop-color="#000" stop-opacity=".45"/>
+      </linearGradient>
+      <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#5a3508"/><stop offset=".2" stop-color="#c8923c"/>
+        <stop offset=".38" stop-color="#ffe3a0"/><stop offset=".55" stop-color="#b07a28"/>
+        <stop offset=".8" stop-color="#e0aa55"/><stop offset="1" stop-color="#4a2a06"/>
+      </linearGradient>
+      <linearGradient id="brassV" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+        <stop offset="1" stop-color="#000" stop-opacity=".4"/>
+      </linearGradient>
+      <radialGradient id="bulb" cx="50%" cy="45%" r="55%">
+        <stop offset="0" stop-color="#fffbe8"/><stop offset=".45" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff9a2a"/>
+      </radialGradient>
+      <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#ffb454" stop-opacity=".85"/><stop offset="1" stop-color="#ff8a1f" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="under" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffcf7a"/><stop offset="1" stop-color="#d9791a"/>
+      </linearGradient>
+      <pattern id="link" width="6" height="6" patternUnits="userSpaceOnUse">
+        <rect width="6" height="6" fill="#2a1a0c"/><ellipse cx="3" cy="3" rx="2.2" ry="2.8" fill="none" stroke="#b98a45" stroke-width="1.2"/>
+      </pattern>
+      <filter id="soft"><feGaussianBlur stdDeviation="5"/></filter>
+    </defs>
+
+    <!-- потолочная планка -->
+    <rect x="80" y="0" width="180" height="10" rx="2" fill="url(#brass)"/>
+    <rect x="80" y="0" width="180" height="10" rx="2" fill="url(#brassV)"/>
+    <circle cx="96" cy="5" r="2" fill="#2a1604"/><circle cx="244" cy="5" r="2" fill="#2a1604"/>
+    <!-- цепи -->
+    <rect x="102" y="10" width="5" height="46" fill="url(#link)"/>
+    <rect x="233" y="10" width="5" height="46" fill="url(#link)"/>
+    <circle cx="104.5" cy="58" r="5" fill="none" stroke="#c8923c" stroke-width="2.2"/>
+    <circle cx="235.5" cy="58" r="5" fill="none" stroke="#c8923c" stroke-width="2.2"/>
+
+    <!-- купол абажура -->
+    <path d="M52 112 C60 80 80 64 112 62 L228 62 C260 64 280 80 288 112 Z" fill="url(#shade)"/>
+    <path d="M52 112 C60 80 80 64 112 62 L228 62 C260 64 280 80 288 112 Z" fill="url(#shadeV)"/>
+    <!-- верхняя крышка -->
+    <rect x="106" y="56" width="128" height="10" rx="4" fill="url(#brass)"/>
+    <rect x="106" y="56" width="128" height="10" rx="4" fill="url(#brassV)"/>
+    <!-- блик на куполе -->
+    <path d="M86 98 C92 82 104 74 120 71" fill="none" stroke="#ffd9a0" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
+    <!-- заклёпки -->
+    <g fill="#d9a85a" fill-opacity=".8">
+      <circle cx="74" cy="104" r="1.8"/><circle cx="106" cy="86" r="1.8"/><circle cx="170" cy="78" r="1.8"/>
+      <circle cx="234" cy="86" r="1.8"/><circle cx="266" cy="104" r="1.8"/>
+    </g>
+    <!-- латунный ободок -->
+    <path d="M48 112 L292 112 L290 122 L50 122 Z" fill="url(#brass)"/>
+    <path d="M48 112 L292 112 L290 122 L50 122 Z" fill="url(#brassV)"/>
+
+    <!-- внутренность: тёплый свет -->
+    <ellipse cx="170" cy="122" rx="120" ry="9" fill="url(#under)"/>
+    <ellipse cx="170" cy="122" rx="120" ry="9" fill="#fff" fill-opacity=".08"/>
+
+    <!-- лампочки -->
+    <g class="bulbs">
+      <circle cx="104" cy="132" r="30" fill="url(#halo)" filter="url(#soft)"/>
+      <circle cx="170" cy="134" r="34" fill="url(#halo)" filter="url(#soft)"/>
+      <circle cx="236" cy="132" r="30" fill="url(#halo)" filter="url(#soft)"/>
+      <!-- цоколи -->
+      <rect x="99" y="120" width="10" height="8" rx="1.5" fill="#9b7330"/>
+      <rect x="165" y="120" width="10" height="8" rx="1.5" fill="#9b7330"/>
+      <rect x="231" y="120" width="10" height="8" rx="1.5" fill="#9b7330"/>
+      <!-- колбы -->
+      <ellipse cx="104" cy="134" rx="9" ry="12" fill="url(#bulb)"/>
+      <ellipse cx="170" cy="136" rx="10" ry="13" fill="url(#bulb)"/>
+      <ellipse cx="236" cy="134" rx="9" ry="12" fill="url(#bulb)"/>
+      <!-- нити накала -->
+      <g stroke="#ff7a00" stroke-width="1.2" fill="none" stroke-linecap="round">
+        <path d="M101 130 q3 -4 6 0 q-3 5 -6 8"/><path d="M166 132 q4 -4 8 0 q-4 5 -8 9"/><path d="M233 130 q3 -4 6 0 q-3 5 -6 8"/>
+      </g>
+      <!-- блики на стекле -->
+      <g fill="#fff" fill-opacity=".7">
+        <ellipse cx="100" cy="130" rx="1.6" ry="3"/><ellipse cx="166" cy="132" rx="1.8" ry="3.4"/><ellipse cx="232" cy="130" rx="1.6" ry="3"/>
+      </g>
+    </g>
+  </svg>
+  <div class="sign">Hermes</div>
+  <p class="tag">Бильярд и бар<small>американский пул</small></p>
+  <div class="hero-btns">
+    <a class="btn primary tel" href="#">Позвонить</a>
+    <a class="btn ghost" href="#prices">Цены</a>
+  </div>
+</header>
+
+<main>
+
+  <section id="prices">
+    <h2>Стоимость игры</h2>
+    <div class="prices">
+      <div class="card price-card"><span class="dot"></span>
+        <div class="name">Американский пул</div>
+        <div class="sum">650 <span>₽</span></div>
+        <div class="per">в час</div>
+      </div>
+      <div class="card price-card"><span class="dot"></span>
+        <div class="name">Американский пул</div>
+        <div class="sum">750 <span>₽</span></div>
+        <div class="per">в час</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Посчитать игру</h2>
+    <div class="card calc">
+      <p class="l">Выберите тариф</p>
+      <div class="seg" id="rate">
+        <button class="on" data-v="650">650 ₽/час</button>
+        <button data-v="750">750 ₽/час</button>
+      </div>
+      <p class="l">Сколько часов</p>
+      <div class="hours">
+        <button id="minus" aria-label="Меньше">−</button>
+        <output id="h">1 ч</output>
+        <button id="plus" aria-label="Больше">+</button>
+      </div>
+      <div class="total">Итого за игру<b id="sum">650 ₽</b></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Бар</h2>
+    <div class="board">
+      <h3>Бар</h3>
+      <p class="from">позиции от 350 ₽</p>
+      <div class="item"><span>Sprite</span><span class="dots"></span><span class="p">350 ₽</span></div>
+      <div class="item"><span>Cola</span><span class="dots"></span><span class="p">450 ₽</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Как забронировать</h2>
+    <div class="card">
+      <ol class="steps sans">
+        <li><div><b>Позвоните нам</b><span>Номер 788-88-88 — нажмите на кнопку, и телефон наберёт его сам.</span></div></li>
+        <li><div><b>Назовите время</b><span>Скажите, на какое время и на сколько часов нужен стол.</span></div></li>
+        <li><div><b>Приходите играть</b><span>Остальное — стол, шары и ваша компания.</span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <h2>Телефон для брони</h2>
+    <div class="card call">
+      <div class="lbl">Позвонить и забронировать</div>
+      <a class="num tel" href="#">788-88-88</a>
+      <a class="btn primary tel" href="#">Позвонить сейчас</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>Hermes · бильярд · бар</footer>
+
+<div class="sticky"><a class="btn primary tel" href="#">Позвонить и забронировать · 788-88-88</a></div>
+
+<script>
+  var PHONE = "7888888";
+  document.querySelectorAll(".tel").forEach(function (a) { a.href = "tel:" + PHONE; });
+
+  var rate = 650, hours = 1;
+  var sumEl = document.getElementById("sum"), hEl = document.getElementById("h");
+  function upd() {
+    hEl.textContent = hours + " ч";
+    sumEl.textContent = (rate * hours).toLocaleString("ru-RU") + " ₽";
+  }
+  document.querySelectorAll("#rate button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll("#rate button").forEach(function (x) { x.classList.remove("on"); });
+      b.classList.add("on"); rate = +b.dataset.v; upd();
+    });
+  });
+  document.getElementById("plus").onclick = function () { if (hours < 12) { hours++; upd(); } };
+  document.getElementById("minus").onclick = function () { if (hours > 1) { hours--; upd(); } };
+  upd();
+</script>
+</body>
+</html>
